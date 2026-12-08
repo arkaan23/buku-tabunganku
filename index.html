@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buku Tabungan Pribadi</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 500px; margin: 30px auto; padding: 20px; background: #f4f7f6; }
+        .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        h2 { margin-top: 0; color: #2c3e50; }
+        .saldo { font-size: 24px; font-weight: bold; color: #27ae60; margin-bottom: 20px; }
+        input, select, button { width: 100%; padding: 10px; margin: 8px 0; border-radius: 5px; border: 1px solid #ddd; box-sizing: border-box; }
+        button { background: #2980b9; color: white; border: none; font-weight: bold; cursor: pointer; }
+        button:hover { background: #1f6391; }
+        ul { list-style: none; padding: 0; }
+        li { background: #ecf0f1; margin: 5px 0; padding: 10px; border-radius: 5px; display: flex; justify-content: space-between; }
+        .masuk { border-left: 5px solid #27ae60; }
+        .keluar { border-left: 5px solid #c0392b; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Buku Tabungan Digital</h2>
+        <div>Total Saldo:</div>
+        <div class="saldo" id="totalSaldo">Rp 0</div>
+        
+        <input type="text" id="keterangan" placeholder="Keterangan (misal: Gaji, Jajan)">
+        <input type="number" id="jumlah" placeholder="Nominal (Rp)">
+        <select id="jenis">
+            <option value="masuk">Setoran (Masuk)</option>
+            <option value="keluar">Penarikan (Keluar)</option>
+        </select>
+        <button onclick="tambahTransaksi()">Simpan Catatan</button>
+
+        <h3>Riwayat Transaksi</h3>
+        <ul id="daftarTransaksi"></ul>
+    </div>
+
+    <script>
+        let transaksi = JSON.parse(localStorage.getItem('tabungan')) || [];
+
+        function render() {
+            const list = document.getElementById('daftarTransaksi');
+            const saldoEl = document.getElementById('totalSaldo');
+            list.innerHTML = '';
+            let saldo = 0;
+
+            transaksi.forEach((item, index) => {
+                saldo += item.jenis === 'masuk' ? item.jumlah : -item.jumlah;
+                const li = document.createElement('li');
+                li.className = item.jenis;
+                li.innerHTML = `<span>${item.keterangan}</span> <span>${item.jenis === 'masuk' ? '+' : '-'} Rp ${item.jumlah.toLocaleString('id-ID')}</span>`;
+                list.appendChild(li);
+            });
+
+            saldoEl.innerText = 'Rp ' + saldo.toLocaleString('id-ID');
+            localStorage.setItem('tabungan', JSON.stringify(transaksi));
+        }
+
+        function tambahTransaksi() {
+            const ket = document.getElementById('keterangan').value;
+            const jml = parseInt(document.getElementById('jumlah').value);
+            const jns = document.getElementById('jenis').value;
+
+            if (!ket || !jml || jml <= 0) return alert('Isi data dengan benar!');
+            
+            transaksi.push({ keterangan: ket, jumlah: jml, jenis: jns });
+            document.getElementById('keterangan').value = '';
+            document.getElementById('jumlah').value = '';
+            render();
+        }
+
+        render();
+    </script>
+</body>
+</html>
